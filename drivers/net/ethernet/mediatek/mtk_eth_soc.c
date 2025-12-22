@@ -5657,8 +5657,6 @@ static int mtk_add_mac(struct mtk_eth *eth, struct device_node *np)
 		return -EINVAL;
 	}
 
-	mtk_set_max_mtu(mac);
-
 	if (MTK_HAS_CAPS(eth->soc->caps, MTK_QDMA))
 		txqs = MTK_QDMA_NUM_QUEUES;
 
@@ -5672,6 +5670,8 @@ static int mtk_add_mac(struct mtk_eth *eth, struct device_node *np)
 	mac->id = id;
 	mac->hw = eth;
 	mac->of_node = np;
+
+	mtk_set_max_mtu(mac);
 
 	err = of_get_ethdev_address(mac->of_node, eth->netdev[id]);
 	if (err == -EPROBE_DEFER)
@@ -6129,6 +6129,8 @@ static int mtk_probe(struct platform_device *pdev)
 
 	eth->hwlro = MTK_HAS_CAPS(eth->soc->caps, MTK_HWLRO);
 
+	eth->rx_buf_len = MTK_MAX_RX_LENGTH;
+
 	for_each_child_of_node(pdev->dev.of_node, mac_np) {
 		if (!of_device_is_compatible(mac_np,
 					     "mediatek,eth-mac"))
@@ -6296,8 +6298,6 @@ static int mtk_probe(struct platform_device *pdev)
 				       mtk_napi_rx);
 		}
 	}
-
-	eth->rx_buf_len = MTK_MAX_RX_LENGTH;
 
 	platform_set_drvdata(pdev, eth);
 	schedule_delayed_work(&eth->reset.monitor_work,
